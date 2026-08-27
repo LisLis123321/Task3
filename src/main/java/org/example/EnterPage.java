@@ -16,7 +16,6 @@ public class EnterPage extends BasePage{
         this.commonLocators = new CommonLocatorsPage(driver, wait);
     }
 
-
     @FindBy(xpath = ".//label[text() = 'Email']/following-sibling::input")
     private WebElement emailLoginField;
 
@@ -35,8 +34,6 @@ public class EnterPage extends BasePage{
     @FindBy(xpath = ".//h2[text()='Восстановление пароля']")
     private WebElement recoverThePasswordEpic;
 
-
-
     public WebElement getEnterButtonAfterClickRegister() {
         return enterButtonAfterClickRegisterOrRecovery;
     }
@@ -44,14 +41,7 @@ public class EnterPage extends BasePage{
         return recoverThePasswordEpic;
     }
 
-
     @Step("Ввод email и пароля на странице входа")
-    public void fillLoginFields() {
-        commonLocators.getHeadingEnterOnLoginPage().isEnabled();
-        emailLoginField.sendKeys(Credentials.USER.getEmail());
-        passwordLoginField.sendKeys(Credentials.USER.getPassword());
-    }
-
     public void fillLoginFields(String email, String password) {
         wait.until(ExpectedConditions.visibilityOf(commonLocators.getHeadingEnterOnLoginPage()));
         wait.until(ExpectedConditions.visibilityOf(emailLoginField));

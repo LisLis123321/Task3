@@ -1,6 +1,6 @@
 package org.example;
 
-import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -10,7 +10,6 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 
 import java.util.UUID;
 
-import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class RegistrationTest extends BaseTest {
@@ -30,27 +29,14 @@ public class RegistrationTest extends BaseTest {
     @AfterEach
     void cleanupRegisteredUser() {
         if (currentTestEmail != null && currentTestPassword != null) {
+            LoginUserRequest loginRequest = new LoginUserRequest(currentTestEmail, currentTestPassword);
+            Response loginResponse = userApi.loginUser(loginRequest);
+            if (loginResponse.statusCode() == 200) {
+                this.token = normalizeToken(loginResponse.path("accessToken"));
+                userApi.deleteUser(this.token);
 
-            String loginBody = String.format("{\"email\":\"%s\",\"password\":\"%s\"}", currentTestEmail, currentTestPassword);
-
-            var response = given()
-                    .baseUri("https://qa-stellarburgers.education-services.ru")
-                    .contentType(ContentType.JSON)
-                    .body(loginBody)
-                    .post("/api/auth/login");
-
-            if (response.statusCode() == 200) {
-                this.token = response.path("accessToken").toString();
-
-                given()
-                        .baseUri("https://qa-stellarburgers.education-services.ru")
-                        .header("Authorization", token)
-                        .delete("/api/auth/user")
-                        .then()
-                        .statusCode(202); // 202 Accepted - ожидаемый статус при успешном удалении
             }
         }
-
         currentTestEmail = null;
         currentTestPassword = null;
     }
@@ -83,7 +69,6 @@ public class RegistrationTest extends BaseTest {
         String uniqueId = UUID.randomUUID().toString().substring(0, 8);
         String name = "User" + uniqueId;
 
-        // Сохраняем данные. Если регистрация не удастся, @AfterEach это поймет и не будет падать с ошибкой
         currentTestEmail = "user" + uniqueId + "@test.com";
         currentTestPassword = password;
 
